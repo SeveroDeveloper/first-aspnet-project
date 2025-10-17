@@ -125,5 +125,32 @@ namespace FirstBackendProject.Controllers
             return RedirectToAction("Index");
         }
 
+        public async Task<IActionResult> Report(int? id)
+        {
+            if (id == null)
+            {
+                return NotFound();
+            }
+
+            var vehicle = await _context.Vehicles.FindAsync(id);
+
+            if (vehicle == null)
+            {
+                return NotFound();
+            }
+
+            var consumptions = await _context.Consumptions
+                .Where(c => c.VehicleId == vehicle.Id)
+                .OrderByDescending(c => c.Date)
+                .ToListAsync();
+
+            decimal totalPrice = consumptions.Sum(c => c.Price);
+
+            ViewBag.Vehicle = vehicle;
+            ViewBag.TotalPrice = totalPrice;
+
+            return View(consumptions);
+        }
+
     }
 }
