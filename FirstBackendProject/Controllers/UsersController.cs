@@ -8,9 +8,11 @@ using Microsoft.EntityFrameworkCore;
 using FirstBackendProject.Models;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
 
 namespace FirstBackendProject.Controllers
 {
+    [Authorize(Roles = "Admin")]
     public class UsersController : Controller
     {
         private readonly AppDbContext _context;
@@ -20,12 +22,14 @@ namespace FirstBackendProject.Controllers
             _context = context;
         }
 
+        [AllowAnonymous]
         public IActionResult Login()
         {
             return View();
         }
 
         [HttpPost]
+        [AllowAnonymous]
         public async Task<IActionResult> Login(User user)
         {
             var dbUser = await _context.Users.FindAsync(user.Id);
@@ -68,6 +72,7 @@ namespace FirstBackendProject.Controllers
             return View();
         }
 
+        [AllowAnonymous]
         public async Task<IActionResult> Logout()
         {
             await HttpContext.SignOutAsync();
@@ -79,6 +84,12 @@ namespace FirstBackendProject.Controllers
         public async Task<IActionResult> Index()
         {
             return View(await _context.Users.ToListAsync());
+        }
+
+        [AllowAnonymous]
+        public IActionResult AccessDenied()
+        {
+            return View();
         }
 
         // GET: Users/Details/5

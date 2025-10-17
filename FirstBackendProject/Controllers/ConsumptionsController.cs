@@ -6,9 +6,11 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using FirstBackendProject.Models;
+using Microsoft.AspNetCore.Authorization;
 
 namespace FirstBackendProject.Controllers
 {
+    [Authorize]
     public class ConsumptionsController : Controller
     {
         private readonly AppDbContext _context;

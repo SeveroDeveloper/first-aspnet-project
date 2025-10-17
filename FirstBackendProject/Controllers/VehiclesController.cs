@@ -1,9 +1,11 @@
 ﻿using FirstBackendProject.Models;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace FirstBackendProject.Controllers
 {
+    [Authorize]
     public class VehiclesController : Controller
     {
         private readonly AppDbContext _context;
