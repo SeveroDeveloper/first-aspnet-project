@@ -16,9 +16,11 @@ namespace FirstBackendProject.Models
         public string Plate { get; set; }
 
         [Required(ErrorMessage = "Manufacturing year is mandatory!")]
+        [Display(Name = "Manufacturing Year")]
         public int ManufacturingYear { get; set; }
 
         [Required(ErrorMessage = "Model year is mandatory!")]
+        [Display(Name = "Model Year")]
         public int ModelYear { get; set; }
     }
 }
