@@ -6,6 +6,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using FirstBackendProject.Models;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
 
 namespace FirstBackendProject.Controllers
 {
@@ -16,6 +18,61 @@ namespace FirstBackendProject.Controllers
         public UsersController(AppDbContext context)
         {
             _context = context;
+        }
+
+        public IActionResult Login()
+        {
+            return View();
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Login(User user)
+        {
+            var dbUser = await _context.Users.FindAsync(user.Id);
+            
+            if(dbUser == null)
+            {
+                ViewBag.Message = "Invalid user or password";
+                return View();
+            }
+
+            bool isValidPassword = BCrypt.Net.BCrypt.Verify(user.Password, dbUser.Password);
+
+            if(isValidPassword)
+            {
+                var clams = new List<Claim>
+                {
+                    new Claim(ClaimTypes.Name, dbUser.Name),
+                    new Claim(ClaimTypes.NameIdentifier, dbUser.Id.ToString()),
+                    new Claim(ClaimTypes.Role, dbUser.Profile.ToString())
+                };
+
+                var userIdentity = new ClaimsIdentity(clams, "Login");
+                ClaimsPrincipal principal = new ClaimsPrincipal(userIdentity);
+
+                var props = new AuthenticationProperties
+                {
+                    IsPersistent = true,
+                    AllowRefresh = true,
+                    ExpiresUtc = DateTime.UtcNow.ToLocalTime().AddHours(8)
+                };
+
+                await HttpContext.SignInAsync(principal, props);
+
+                return Redirect("/");
+            } else
+            {
+                ViewBag.Message = "Invalid user or password";
+            }
+
+            return View();
+        }
+
+        public async Task<IActionResult> Logout()
+        {
+            await HttpContext.SignOutAsync();
+
+            return RedirectToAction("Login", "Users");
         }
 
         // GET: Users
