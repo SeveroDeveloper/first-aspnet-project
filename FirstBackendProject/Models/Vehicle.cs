@@ -22,5 +22,7 @@ namespace FirstBackendProject.Models
         [Required(ErrorMessage = "Model year is mandatory!")]
         [Display(Name = "Model Year")]
         public int ModelYear { get; set; }
+
+        public ICollection<Consumption> Consumptions { get; set; }
     }
 }

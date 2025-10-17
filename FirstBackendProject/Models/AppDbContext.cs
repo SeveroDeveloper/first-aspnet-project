@@ -9,5 +9,6 @@ namespace FirstBackendProject.Models
         }
 
         public DbSet<Vehicle> Vehicles { get; set; }
+        public DbSet<Consumption> Consumptions { get; set; }
     }
 }
